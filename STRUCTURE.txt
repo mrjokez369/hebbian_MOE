@@ -1,0 +1,122 @@
+DeepSeek_Distillation/
+│
+├── configs/                          # Configuration files
+│   ├── dense_to_moe_config.yaml     # Dense → MoE distillation config
+│   └── moe_to_moe_config.yaml       # MoE → MoE distillation config
+│
+├── src/                              # Source code
+│   ├── __init__.py
+│   │
+│   ├── models/                       # Model implementations
+│   │   ├── __init__.py
+│   │   ├── router.py                # Energy-field router
+│   │   └── cl_moe.py                # CL-MoE model (Expert, Layer, Full Model)
+│   │
+│   ├── data/                         # Data loading and preprocessing
+│   │   ├── __init__.py
+│   │   └── data_loader.py           # DataLoaders for WikiText/C4/GSM8K
+│   │
+│   ├── training/                     # Training logic
+│   │   ├── __init__.py
+│   │   ├── distillation_losses.py   # Loss functions
+│   │   ├── dense_to_moe_trainer.py  # Dense → MoE trainer
+│   │   └── moe_to_moe_trainer.py    # MoE → MoE trainer
+│   │
+│   └── evaluation/                   # Evaluation and metrics
+│       ├── __init__.py
+│       └── metrics.py               # Perplexity, routing metrics, etc.
+│
+├── scripts/                          # HPC submission scripts
+│   ├── slurm_dense_to_moe.sh       # SLURM script for Dense → MoE
+│   └── slurm_moe_to_moe.sh         # SLURM script for MoE → MoE
+│
+├── train_dense_to_moe.py            # Training script for Dense → MoE
+├── train_moe_to_moe.py              # Training script for MoE → MoE
+├── evaluate.py                       # Evaluation script
+│
+├── data/                             # Dataset storage (created at runtime)
+├── cache/                            # HuggingFace cache (created at runtime)
+├── logs/                             # Training logs (created at runtime)
+├── ckpts/                            # Model checkpoints (created at runtime)
+│
+├── requirements.txt                  # Python dependencies
+├── README.md                         # Main documentation
+├── QUICKSTART.md                     # Quick start guide
+├── PROJECT_SUMMARY.md                # Implementation summary
+├── STRUCTURE.txt                     # This file
+└── .gitignore                        # Git ignore patterns
+
+
+Key Components:
+===============
+
+1. CL-MoE Model Architecture
+   - EnergyFieldRouter: Spatial routing with learnable expert positions
+   - ExpertFFN: Individual experts with null-space tracking
+   - CLMoELayer: MoE layer with routing + expert execution
+   - CLMoEModel: Full model with embeddings and LM head
+
+2. Distillation Losses
+   - Hard loss: Cross-entropy with ground truth
+   - Soft loss: KL divergence from teacher logits
+   - Hidden loss: Hidden state matching (MSE/Cosine)
+   - Routing loss: Router distribution matching
+   - Load balance loss: Expert utilization regularization
+
+3. Training Pipeline
+   - DenseToMoETrainer: DeepSeek-Coder-6.7B → CL-MoE
+   - MoEToMoETrainer: DeepSeek-V2 → CL-MoE (with routing)
+   - Differential learning rates
+   - Temperature annealing
+   - WandB/TensorBoard logging
+
+4. Evaluation Metrics
+   - Perplexity (language modeling)
+   - Routing entropy (expert diversity)
+   - Gini coefficient (load balance)
+   - Representation similarity (student-teacher)
+   - Null-space capacity (continual learning)
+
+5. Data Support
+   - WikiText-103: Language modeling
+   - C4: General text
+   - GSM8K: Math reasoning
+
+
+Usage Flow:
+===========
+
+1. Setup Environment
+   conda create -n deepseek-distill python=3.10
+   pip install -r requirements.txt
+
+2. Configure Training
+   Edit configs/dense_to_moe_config.yaml or configs/moe_to_moe_config.yaml
+
+3. Submit to HPC
+   sbatch scripts/slurm_dense_to_moe.sh
+
+4. Monitor Progress
+   tail -f logs/slurm_*.out
+   # Or use WandB dashboard
+
+5. Evaluate Model
+   python evaluate.py --config ... --checkpoint ... --output results.json
+
+
+File Count:
+===========
+- Python source files: 11
+- Configuration files: 2
+- Documentation files: 5
+- Shell scripts: 2
+- Total: 23 files (excluding runtime directories)
+
+
+Dependencies:
+=============
+- PyTorch 2.0+
+- Transformers 4.35+
+- Datasets 2.14+
+- WandB (optional)
+- CUDA 11.8+ recommended

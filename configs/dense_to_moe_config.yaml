@@ -1,0 +1,77 @@
+# Configuration for Dense -> MoE Distillation (DeepSeek-Coder-6.7B -> CL-MoE)
+
+# Model Configuration
+student_model:
+  vocab_size: 32000  # Will be set from tokenizer
+  d_model: 768
+  num_layers: 12
+  num_experts: 8
+  d_ff: 3072  # 4x d_model
+  top_k: 4
+  max_seq_len: 2048
+  dropout: 0.1
+
+  router_config:
+    temperature: 2.0
+    spatial_dim: 64
+
+# Teacher Model
+teacher_model:
+  name: "deepseek-ai/deepseek-coder-6.7b-base"
+
+# Tokenizer
+tokenizer:
+  name: "deepseek-ai/deepseek-coder-6.7b-base"
+
+# Dataset Configuration
+dataset:
+  name: "wikitext"  # or "c4"
+  max_length: 512
+  batch_size: 8
+  num_workers: 4
+  cache_dir: "./cache"
+  max_samples: null  # null for full dataset, set for debugging
+
+# Training Configuration
+training:
+  num_epochs: 10
+  router_lr: 3.0e-4
+  expert_lr: 1.0e-4
+  lr: 1.0e-4
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  max_grad_norm: 1.0
+
+  # Loss weights
+  loss_weights:
+    hard: 0.5      # Cross-entropy with ground truth
+    soft: 0.5      # KL divergence from teacher
+    hidden: 0.1    # Hidden state distillation
+    load_balance: 0.01  # Load balance regularization
+
+  temperature: 2.0
+
+  # Logging and checkpointing
+  log_interval: 100
+  save_interval: 10000
+  checkpoint_dir: "./ckpts/dense_to_moe"
+
+  # Weights & Biases
+  use_wandb: true
+  wandb_project: "deepseek-distillation"
+  wandb_run_name: "dense-to-moe-wikitext"
+
+# Evaluation Configuration
+evaluation:
+  batch_size: 16
+  metrics:
+    - perplexity
+    - routing_entropy
+    - load_balance
+    - null_space_capacity
+
+# Hardware Configuration
+hardware:
+  device: "cuda"
+  precision: "bf16"  # bfloat16
+  mixed_precision: true

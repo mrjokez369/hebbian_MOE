@@ -1,0 +1,28 @@
+# Core Dependencies
+torch>=2.0.0
+transformers>=4.35.0
+datasets>=2.14.0
+tokenizers>=0.14.0
+
+# Training and Optimization
+accelerate>=0.24.0
+bitsandbytes>=0.41.0
+
+# Configuration and Logging
+pyyaml>=6.0
+wandb>=0.15.0
+tensorboard>=2.14.0
+
+# Utilities
+numpy>=1.24.0
+tqdm>=4.66.0
+scikit-learn>=1.3.0
+
+# Development
+pytest>=7.4.0
+black>=23.10.0
+flake8>=6.1.0
+
+# Optional: For better performance
+flash-attn>=2.3.0  # Requires CUDA, optional
+ninja>=1.11.0  # For faster compilation

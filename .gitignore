@@ -1,0 +1,76 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Project specific
+data/
+cache/
+logs/
+ckpts/
+*.pt
+*.pth
+*.ckpt
+wandb/
+*.log
+
+# HuggingFace
+.cache/
+transformers_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# OS
+.DS_Store
+Thumbs.db
+
+# SLURM
+slurm-*.out
+
+# Model checkpoints and large outputs
+moe_checkpoints*/
+expert_analysis/
+*.png
+*.pdf
+*.npz
+
+# Large model weights
+model/deepseek-llm-7b-base/
+model/hub/
+model/xet/
+
+# Claude internal
+.claude/

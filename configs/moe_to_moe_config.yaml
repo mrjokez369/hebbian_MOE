@@ -1,0 +1,83 @@
+# Configuration for MoE -> MoE Distillation (DeepSeek-V2 -> CL-MoE)
+
+# Model Configuration
+student_model:
+  vocab_size: 32000  # Will be set from tokenizer
+  d_model: 1024
+  num_layers: 16
+  num_experts: 16
+  d_ff: 4096  # 4x d_model
+  top_k: 4
+  max_seq_len: 2048
+  dropout: 0.1
+
+  router_config:
+    temperature: 2.0
+    spatial_dim: 128
+
+# Teacher Model
+teacher_model:
+  name: "deepseek-ai/DeepSeek-V2"
+
+# Tokenizer
+tokenizer:
+  name: "deepseek-ai/DeepSeek-V2"
+
+# Dataset Configuration
+dataset:
+  name: "c4"  # or "wikitext"
+  max_length: 512
+  batch_size: 4  # Smaller batch for large MoE teacher
+  num_workers: 4
+  cache_dir: "./cache"
+  max_samples: 100000  # Limit for faster iteration
+
+# Training Configuration
+training:
+  num_epochs: 5
+  router_lr: 3.0e-4
+  expert_lr: 1.0e-4
+  lr: 1.0e-4
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  max_grad_norm: 1.0
+
+  # Loss weights (more emphasis on routing for MoE->MoE)
+  loss_weights:
+    hard: 0.3      # Cross-entropy with ground truth
+    soft: 0.4      # KL divergence from teacher logits
+    hidden: 0.1    # Hidden state distillation
+    routing: 0.1   # Routing distribution distillation
+    load_balance: 0.01  # Load balance regularization
+
+  # Temperature annealing
+  initial_temperature: 2.0
+  final_temperature: 0.5
+
+  # Logging and checkpointing
+  log_interval: 50
+  save_interval: 5000
+  checkpoint_dir: "./ckpts/moe_to_moe"
+
+  # Weights & Biases
+  use_wandb: true
+  wandb_project: "deepseek-distillation"
+  wandb_run_name: "moe-to-moe-c4"
+
+# Evaluation Configuration
+evaluation:
+  batch_size: 8
+  metrics:
+    - perplexity
+    - routing_entropy
+    - gini_coefficient
+    - load_balance
+    - null_space_capacity
+    - representation_similarity
+
+# Hardware Configuration
+hardware:
+  device: "cuda"
+  precision: "bf16"  # bfloat16
+  mixed_precision: true
+  distributed: true  # Use multi-GPU for large teacher
